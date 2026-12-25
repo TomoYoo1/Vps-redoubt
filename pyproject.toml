@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vps-redoubt"
+version = "0.1.0"
+description = "Read-only security checkup for Linux VPS servers: 22 checks, a 0-100 score, and plain-language fixes. Zero dependencies."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "vps-redoubt contributors" }]
+keywords = ["vps", "security", "audit", "hardening", "linux", "ssh", "firewall", "read-only"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: System :: Systems Administration",
+]
+
+[project.scripts]
+vps-redoubt = "vps_redoubt.cli:main"
+
+[project.urls]
+Changelog = "https://github.com/TomoYoo1/vps-redoubt/blob/main/CHANGELOG.md"
+Security = "https://github.com/TomoYoo1/vps-redoubt/blob/main/SECURITY.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]

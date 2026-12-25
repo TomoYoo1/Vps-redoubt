@@ -1,0 +1,58 @@
+name: New check or feature
+description: Suggest a new security check or an improvement to the tool
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        vps-redoubt checks stay **read-only** and must **skip instead of guessing** when a probe or file is
+        unavailable. Keep that in mind when describing your idea.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What risk or gap should this cover?
+      description: Describe the misconfiguration or missing capability and why it matters on a VPS.
+    validations:
+      required: true
+  - type: textarea
+    id: how-to-detect
+    attributes:
+      label: How could it be detected safely?
+      description: Which file(s) or read-only command would you inspect? What should PASS, WARN and FAIL look like?
+    validations:
+      required: true
+  - type: textarea
+    id: remediation
+    attributes:
+      label: Suggested fix to show to users
+      description: A concrete command or config change, with a warning if it can lock someone out.
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Suggested severity
+      options:
+        - critical
+        - high
+        - medium
+        - low
+        - info
+        - Not sure
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to implement it?
+      options:
+        - "Yes, I can open a pull request"
+        - "Yes, with some guidance"
+        - "No, just suggesting"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This idea is read-only and does not require installing anything on the audited host.
+          required: true

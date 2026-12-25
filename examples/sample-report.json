@@ -1,0 +1,291 @@
+{
+  "tool": {
+    "name": "vps-redoubt",
+    "version": "0.1.0"
+  },
+  "generated_at": "2026-12-25T07:30:00Z",
+  "host": {
+    "system": "Linux",
+    "release": "6.8.0-51-generic",
+    "machine": "x86_64",
+    "python": "3.12.3",
+    "root": "/",
+    "os": "Ubuntu 24.04.1 LTS"
+  },
+  "root": "/",
+  "score": 70,
+  "grade": "C",
+  "summary": {
+    "total": 22,
+    "pass": 14,
+    "warn": 2,
+    "fail": 4,
+    "skip": 2
+  },
+  "findings": [
+    {
+      "id": "SSH-001",
+      "title": "SSH root login is disabled",
+      "category": "SSH",
+      "severity": "high",
+      "status": "fail",
+      "detail": "PermitRootLogin is 'yes': root may log in over SSH with a password.",
+      "remediation": "Set `PermitRootLogin no` in /etc/ssh/sshd_config (or a drop-in under /etc/ssh/sshd_config.d/), run `sshd -t`, reload sshd, and keep a second sudo-capable session open until you confirm you can still log in.",
+      "references": [
+        "https://man.openbsd.org/sshd_config#PermitRootLogin"
+      ]
+    },
+    {
+      "id": "SSH-002",
+      "title": "SSH password authentication is disabled",
+      "category": "SSH",
+      "severity": "high",
+      "status": "fail",
+      "detail": "PasswordAuthentication is 'yes'; accounts can be attacked by password guessing.",
+      "remediation": "Set `PasswordAuthentication no` (and usually `KbdInteractiveAuthentication no`) after confirming key-based login works for every user who needs SSH.",
+      "references": [
+        "https://man.openbsd.org/sshd_config#PasswordAuthentication"
+      ]
+    },
+    {
+      "id": "SSH-003",
+      "title": "Empty SSH passwords are rejected",
+      "category": "SSH",
+      "severity": "high",
+      "status": "pass",
+      "detail": "PermitEmptyPasswords no",
+      "remediation": "",
+      "references": [
+        "https://man.openbsd.org/sshd_config#PermitEmptyPasswords"
+      ]
+    },
+    {
+      "id": "SSH-004",
+      "title": "SSH MaxAuthTries is limited to 4 or fewer",
+      "category": "SSH",
+      "severity": "medium",
+      "status": "warn",
+      "detail": "MaxAuthTries is 6; values above 4 allow more authentication attempts per connection.",
+      "remediation": "Set `MaxAuthTries 4` (or lower) in /etc/ssh/sshd_config, then run `sshd -t` and reload sshd.",
+      "references": [
+        "https://man.openbsd.org/sshd_config#MaxAuthTries"
+      ]
+    },
+    {
+      "id": "SSH-005",
+      "title": "SSH X11 forwarding is disabled",
+      "category": "SSH",
+      "severity": "low",
+      "status": "pass",
+      "detail": "X11Forwarding no",
+      "remediation": "",
+      "references": [
+        "https://man.openbsd.org/sshd_config#X11Forwarding"
+      ]
+    },
+    {
+      "id": "SSH-006",
+      "title": "SSH public key authentication is enabled",
+      "category": "SSH",
+      "severity": "high",
+      "status": "pass",
+      "detail": "PubkeyAuthentication yes",
+      "remediation": "",
+      "references": [
+        "https://man.openbsd.org/sshd_config#PubkeyAuthentication"
+      ]
+    },
+    {
+      "id": "USER-001",
+      "title": "No extra UID 0 accounts exist",
+      "category": "Accounts and sudo",
+      "severity": "critical",
+      "status": "pass",
+      "detail": "Only 'root' has UID 0 (2 accounts checked).",
+      "remediation": "",
+      "references": [
+        "https://man7.org/linux/man-pages/man5/passwd.5.html"
+      ]
+    },
+    {
+      "id": "USER-002",
+      "title": "No account has an empty password field",
+      "category": "Accounts and sudo",
+      "severity": "critical",
+      "status": "pass",
+      "detail": "2 shadow entries checked; none has an empty password.",
+      "remediation": "",
+      "references": [
+        "https://man7.org/linux/man-pages/man5/shadow.5.html"
+      ]
+    },
+    {
+      "id": "SUDO-001",
+      "title": "sudo rules do not grant NOPASSWD",
+      "category": "Accounts and sudo",
+      "severity": "high",
+      "status": "pass",
+      "detail": "1 sudoers file(s) checked; no NOPASSWD rules.",
+      "remediation": "",
+      "references": [
+        "https://man7.org/linux/man-pages/man5/sudoers.5.html"
+      ]
+    },
+    {
+      "id": "AUTH-001",
+      "title": "fail2ban is active",
+      "category": "Accounts and sudo",
+      "severity": "low",
+      "status": "fail",
+      "detail": "fail2ban does not appear to be installed or running.",
+      "remediation": "Install fail2ban (`apt install fail2ban` or `dnf install fail2ban`) and enable the sshd jail, or disable SSH password authentication so brute-force protection matters less.",
+      "references": [
+        "https://github.com/fail2ban/fail2ban"
+      ]
+    },
+    {
+      "id": "FW-001",
+      "title": "A host firewall is active",
+      "category": "Host firewall",
+      "severity": "high",
+      "status": "pass",
+      "detail": "ufw reports 'Status: active'.",
+      "remediation": "",
+      "references": [
+        "https://help.ubuntu.com/community/UFW"
+      ]
+    },
+    {
+      "id": "UPD-001",
+      "title": "Unattended security updates are enabled",
+      "category": "Automatic updates",
+      "severity": "medium",
+      "status": "fail",
+      "detail": "APT::Periodic::Unattended-Upgrade is '0' (expected '1'); security updates may not be installed automatically.",
+      "remediation": "Install and enable unattended-upgrades (`apt install unattended-upgrades`), then make sure /etc/apt/apt.conf.d/20auto-upgrades contains `APT::Periodic::Update-Package-Lists \"1\";` and `APT::Periodic::Unattended-Upgrade \"1\";`.",
+      "references": [
+        "https://wiki.debian.org/UnattendedUpgrades"
+      ]
+    },
+    {
+      "id": "UPD-002",
+      "title": "No system restart is pending",
+      "category": "Automatic updates",
+      "severity": "low",
+      "status": "warn",
+      "detail": "A reboot is pending: /var/run/reboot-required exists. Triggered by: linux-image-generic. Running services still use the old kernel or libraries.",
+      "remediation": "Schedule a reboot during a maintenance window (after confirming you can log back in) so the new kernel and libraries take effect. On Ubuntu you can check why with `cat /var/run/reboot-required.pkgs`.",
+      "references": [
+        "https://manpages.ubuntu.com/manpages/noble/man8/needrestart.8.html"
+      ]
+    },
+    {
+      "id": "FS-001",
+      "title": "/etc/shadow is protected from other users",
+      "category": "File permissions",
+      "severity": "critical",
+      "status": "pass",
+      "detail": "/etc/shadow has mode 0640.",
+      "remediation": "",
+      "references": [
+        "https://man7.org/linux/man-pages/man5/shadow.5.html"
+      ]
+    },
+    {
+      "id": "FS-002",
+      "title": "Account databases are not writable by other users",
+      "category": "File permissions",
+      "severity": "critical",
+      "status": "pass",
+      "detail": "Not writable by group or others: /etc/passwd, /etc/group.",
+      "remediation": "",
+      "references": [
+        "https://man7.org/linux/man-pages/man5/passwd.5.html"
+      ]
+    },
+    {
+      "id": "FS-003",
+      "title": "SSH host private keys are not accessible to other users",
+      "category": "File permissions",
+      "severity": "high",
+      "status": "pass",
+      "detail": "1 host private key(s) are readable only by their owner.",
+      "remediation": "",
+      "references": [
+        "https://man.openbsd.org/sshd#FILES"
+      ]
+    },
+    {
+      "id": "FS-004",
+      "title": "SSH authorized_keys files are not writable by other users",
+      "category": "File permissions",
+      "severity": "high",
+      "status": "pass",
+      "detail": "2 authorized_keys file(s) and their .ssh directories are not writable by group or others.",
+      "remediation": "",
+      "references": [
+        "https://man.openbsd.org/sshd#Authorized_keys_File"
+      ]
+    },
+    {
+      "id": "SYS-001",
+      "title": "TCP SYN cookies are enabled",
+      "category": "Kernel hardening",
+      "severity": "medium",
+      "status": "pass",
+      "detail": "net.ipv4.tcp_syncookies = 1 (from runtime kernel value).",
+      "remediation": "",
+      "references": [
+        "https://docs.kernel.org/networking/ip-sysctl.html"
+      ]
+    },
+    {
+      "id": "SYS-002",
+      "title": "Address space layout randomisation is fully enabled",
+      "category": "Kernel hardening",
+      "severity": "low",
+      "status": "pass",
+      "detail": "kernel.randomize_va_space = 2 (from runtime kernel value).",
+      "remediation": "",
+      "references": [
+        "https://docs.kernel.org/admin-guide/sysctl/kernel.html"
+      ]
+    },
+    {
+      "id": "NET-001",
+      "title": "No high-risk services are exposed to the public internet",
+      "category": "Network exposure",
+      "severity": "high",
+      "status": "pass",
+      "detail": "2 public listener(s) checked; none is on the high-risk port list.",
+      "remediation": "",
+      "references": [
+        "https://www.ssh.com/academy/ssh/tunneling"
+      ]
+    },
+    {
+      "id": "DOCKER-001",
+      "title": "Docker daemon is not exposed over plain TCP",
+      "category": "Network exposure",
+      "severity": "high",
+      "status": "skip",
+      "detail": "/etc/docker/daemon.json not found (Docker may not be installed or uses default settings).",
+      "remediation": "",
+      "references": [
+        "https://docs.docker.com/engine/security/protect-access/"
+      ]
+    },
+    {
+      "id": "TLS-001",
+      "title": "TLS certificates are valid for at least 15 days",
+      "category": "TLS certificates",
+      "severity": "medium",
+      "status": "skip",
+      "detail": "No --tls targets were given; certificate expiry was not checked.",
+      "remediation": "",
+      "references": [
+        "https://letsencrypt.org/docs/"
+      ]
+    }
+  ]
+}

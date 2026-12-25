@@ -1,0 +1,70 @@
+name: Bug report
+description: Report a wrong result, crash or output problem (not a security vulnerability in the tool itself)
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please remove secrets (password hashes, private keys,
+        tokens, public IPs if sensitive) from anything you paste here.
+        For security vulnerabilities in vps-redoubt itself, use private vulnerability reporting instead:
+        Security tab -> Report a vulnerability. See SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: vps-redoubt version
+      description: Output of `vps-redoubt --version`
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Ubuntu / Debian
+        - Fedora / RHEL / Alma / Rocky
+        - Other Linux
+        - macOS
+        - Windows
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options:
+        - False positive (check failed when the host is configured correctly)
+        - False negative (check passed when it should not)
+        - Crash or unexpected error
+        - Report formatting or CLI problem
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include the check ID if the issue is about a specific finding.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Command and relevant config
+      description: The command you ran and, if relevant, the lines of the inspected file (secrets removed).
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I have removed secrets from all pasted content.
+          required: true
