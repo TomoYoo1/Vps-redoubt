@@ -2,11 +2,28 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Dict, Optional
 
 from vps_redoubt.context import Context
 from vps_redoubt.models import CommandResult
+
+
+def apply_modes(root: Path, modes: Dict[str, int]) -> None:
+    """Set real POSIX permission bits so CLI tests behave the same on Linux and macOS.
+
+    The ``CLI`` builds its own Context, which reads real mode bits instead of
+    the injected ones in :class:`TreeContext`. Windows has no POSIX bits, so
+    this is a no-op there.
+    """
+    if os.name != "posix":
+        return
+    for abspath, mode in modes.items():
+        try:
+            os.chmod(root / abspath.lstrip("/"), mode)
+        except OSError:
+            pass
 
 
 def write(root: Path, rel: str, content: str = "") -> Path:
@@ -105,6 +122,7 @@ def hardened_root(tmp_path: Path):
         "/home/ubuntu/.ssh": 0o700,
         "/home/ubuntu/.ssh/authorized_keys": 0o600,
     }
+    apply_modes(root, modes)
     table = {
         ("ufw", "status"): result(["ufw", "status"], 0, "Status: active\n"),
         ("systemctl", "is-active", "fail2ban"): result(["systemctl", "is-active", "fail2ban"], 0, "active\n"),
@@ -168,6 +186,7 @@ def weak_root(tmp_path: Path):
         "/home/ubuntu/.ssh": 0o700,
         "/home/ubuntu/.ssh/authorized_keys": 0o644,
     }
+    apply_modes(root, modes)
     table = {
         ("ufw", "status"): result(["ufw", "status"], 0, "Status: inactive\n"),
         ("systemctl", "is-active", "fail2ban"): result(["systemctl", "is-active", "fail2ban"], 3, "inactive\n"),
